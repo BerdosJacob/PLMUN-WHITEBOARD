@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<title>White Board</title>
+        <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A Collabrative White board">
+    <meta name="author" content="devan">
+		  <style type="text/css">
+        .main-layout {
+          display: flex;
+          gap: 15px;
+          align-items: flex-start;
+        }
+        .sidebar {
+          width: 230px;
+          min-width: 230px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          background: #f8f9fa;
+          padding: 15px;
+          border-radius: 8px;
+          border: 1px solid #ddd;
+        }
+        .sidebar .btn,
+        .sidebar button {
+          width: 100%;
+          text-align: left;
+        }
+        .canvas-area {
+          flex: 1;
+          overflow: auto;
+        }
+        .canvas-area #container {
+          width: 100% !important;
+          max-width: 1000px;
+        }
+        .canvas-area canvas {
+          max-width: 100%;
+          height: auto;
+        }
+      .sidebar p,
+      .sidebar label {
+        margin: 5px 0 2px 0;
+        font-size: 13px;
+        font-weight: bold;
+        line-height: 1.2;
+     }
+      .sidebar select,
+      .sidebar input[type="text"],
+      .sidebar input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+        margin-bottom: 5px;
+      }
+      .sidebar {
+        position: relative;
+        z-index: 10;
+        overflow: visible;
+      }
+      #container { position: relative; }
+      #container{
+        width: 1000px;
+        height: 500px;
+        background-color: #fff;
+        border-radius: 5px;
+      }
+      body{
+        background: #F2F2F2 !important;
+      }
+      #imageView { border: 1px solid #000; }
+      #imageTemp { position: absolute; top: 1px; left: 1px; }
+      canvas {
+        border-radius: 5px;
+        cursor: url(../img/pen.png), crosshair;
+    }
+    #text_tool {
+    position: absolute;
+    border: 1px dashed black;
+    outline: 0;
+    z-index:1000 !important;
+    display: none;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.container .btn.btn-sm{
+    background: #06f;
+    box-shadow: 0 3px 0 0 rgba(0, 0, 0, 0.5);
+    color: #fff;
+    outline: none;
+    cursor: pointer;
+    text-shadow: 0 1px #06f;
+    display: inline-block;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 15px;
+    margin-right: 5px;
+}
+.container .btn.btn-sm:active{
+   background: #06f; 
+}
+label{
+     color: #fff;
+    }
+    .plmun-header{
+  background:#0B6E2F; color:white; display:flex; align-items:center; gap:12px;
+  padding:10px 18px; font-family:Arial,sans-serif; margin:-30px -15px 15px -15px;
+}
+.plmun-header img{ width:48px; height:48px; background:white; border-radius:50%; padding:2px; }
+.plmun-header h1{ font-size:19px; margin:0; }
+.plmun-header p{ font-size:12px; margin:0; color:#FFD700; }
+.live-badge{ margin-left:auto; background:#FFD700; color:#0B6E2F; font-weight:bold; padding:5px 12px; border-radius:20px; font-size:13px; }
+
+  .tool-btn {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0B6E2F, #16A34A);
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  transition: 0.2s;
+  text-align: left;
+}
+.tool-btn:hover {
+  transform: scale(1.05);
+  background: linear-gradient(135deg, #16A34A, #22C55E);
+}
+.tool-btn.active {
+  background: linear-gradient(135deg, #064E22, #0B6E2F) !important;
+  transform: scale(1.05);
+  box-shadow: 0 0 0 3px #FFD700, 0 4px 12px rgba(0,0,0,0.3);
+}
+.tool-btn.clear {
+  background: linear-gradient(135deg, #ff416c, #ff4b2b);
+}
+  box-shadow: 0 4px 12px rgba(255,107,107,0.5);
+}
+.tool-btn.clear {
+  background: linear-gradient(135deg, #ff416c, #ff4b2b);
+}
+    </style>
+    <!-- Bootstrap -->
+    <link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    
+	  <style>
+  .main-layout { display:flex !important; gap:15px !important; align-items:flex-start !important; width:100% !important; }
+  .canvas-area { flex:1 !important; min-width:0 !important; width:auto !important; }
+  #container { width:100% !important; height:520px !important; }
+  #imageView { width:100% !important; height:520px !important; background:white !important; border:1px solid #ccc !important; display:block !important; }
+  #stickyRight { width:210px !important; min-width:210px !important; height:520px !important; flex-shrink:0 !important; }
+</style>
+
+  </head>
+   
+	<body style="margin-top:30px; background: #0B6E2F;">
+    <div id="joinScreen" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#0B6E2F; z-index:9999; display:flex; align-items:center; justify-content:center;">
+  <div style="background:white; padding:30px; border-radius:10px; text-align:center; width:350px;">
+    <img src="img/plmun.png" style="width: 70px; height:70px;">
+    <h2 style="color:#0aa242;">PLMUN Whiteboard</h2>
+    <p>Enter Room Code to join class</p>
+    <input id="roomInput" placeholder="Room Code ex: MATH101" style="width:100%; padding:10px; margin-bottom:10px; font-size:16px;">
+    <input id="nameInput" placeholder="Your Name" style="width:100%; padding:10px; margin-bottom:15px; font-size:16px;">
+    <button onclick="joinRoom()" style="width:100%; padding:12px; background:#0B6E2F; color:white; border:none; font-size:16px; cursor:pointer;">Join Room</button>
+  </div>
+</div>
+  <header class="plmun-header">
+  <img src="img/plmun.png" alt="PLMUN Logo">
+  <div>
+    <h1>PLMUN Online Whiteboard</h1>
+    <p>Pamantasan ng Lungsod ng Muntinlupa</p>
+  </div>
+  <span class="live-badge">● LIVE</span>
+
+</header>
+<div id="roomInfo" style="padding:8px 15px; font-weight:bold; color:white; background:#0B6E2F;"></div>
+<div id="userListDisplay" style="padding:6px 15px; font-size:13px; background:white; color:#333;"></div>
+	<div class="container" style="width:100%;">
+    <div class="alert alert-info" style="padding: 10px !important; margin-bottom: 5px; width:88%">
+      <strong></strong>  <a class="linkToBoard" style="cursor:pointer; color: #ff002d;" target="_blank"></a><strong></strong>
+    </div>
+        <p style="">
+        <div class="main-layout" style="display:flex; gap:15px; align-items:flex-start; width:100%;">
+         <div class="sidebar">
+        <button type="button" class="tool-btn" value="pencil" id="pencil-button">✏️ Pencil</button>
+        <button type="button" class="tool-btn" value="rect" id="rect-button">▭ Rectangle</button>
+        <button type="button" class="tool-btn" value="circle" id="circle-button">⚪ Circle</button>
+        <button type="button" class="tool-btn" value="ellipse" id="ellipse-button">⬭ Ellipse</button>
+        <button type="button" class="tool-btn" value="line" id="line-button">📏 Line</button>
+        <button type="button" class="tool-btn" value="text" id="text-button">🔤 Text</button>
+        <button type="button" class="tool-btn" value="eraser" id="eraser-button">🧹 Eraser</button>
+        <button type="button" class="tool-btn" id="undo-button">↩️ Undo</button>
+        <button type="button" class="tool-btn clear" id="clear-all">🗑️ Clear All</button>
+        <button type="button" class="tool-btn" id="save-btn">Save / Download</button>
+        <button type="button" class="tool-btn" id="new-board-btn">New Board</button>
+
+
+        <label for="colour" style="color:#000; display:block; font-weight:bold; margin-top:10px;">Colour : </label>
+        <input type="color" id="colour-picker" value="#000000" style="width: 35px; height: 35px; border: none; cursor: pointer; padding: 0;" class="jscolor {width:243, height:150, position:'right',
+    borderColor:'#FFF', insetColor:'#FFF', backgroundColor:'#666'}">
+    <div style="display:flex; gap:6px; flex-wrap:nowrap; align-items:center; margin-top:8px;">
+    <button type="button" class="color-dot" data-color="808080" style="width:26px; height:26px; border-radius:50%; background:#808080; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FFD700" style="width:26px; height:26px; border-radius:50%; background:#FFD700; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FF69B4" style="width:26px; height:26px; border-radius:50%; background:#FF69B4; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="9B30FF" style="width:26px; height:26px; border-radius:50%; background:#9B30FF; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="8B4513" style="width:26px; height:26px; border-radius:50%; background:#8B4513; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FFFFFF" style="width:26px; height:26px; border-radius:50%; background:#FFFFFF; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="000000" style="width:26px; height:26px; border-radius:50%; background:#000000; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="2196F3" style="width:26px; height:26px; border-radius:50%; background:#2196F3; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="00E5C0" style="width:26px; height:26px; border-radius:50%; background:#00E5C0; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FFEB00" style="width:26px; height:26px; border-radius:50%; background:#FFEB00; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FF0000" style="width:26px; height:26px; border-radius:50%; background:#FF0000; border:2px solid #ccc; cursor:pointer;"></button>
+    <button type="button" class="color-dot" data-color="FF6B4A" style="width:26px; height:26px; border-radius:50%; background:#FF6B4A; border:2px solid #ccc; cursor:pointer;"></button>
+
+</div>
+        <!-- <span class="form-group" style="width: 100px;display: inline-block;">
+              <label for="draw-grid">Grid: </label>
+              <select class="form-control" id="draw-grid">
+                <option value="normal">Normal</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+                <option value="nogrid">No Grid</option>
+              </select>
+        </span> -->
+        <span class="form-group" style="width: 90px;display: inline-block;">
+          <label for="line-Width">Thickness: </label>
+          <select class="form-control" id="line-Width">
+            <option>2</option>
+            <option>4</option>
+            <option>6</option>
+            <option>8</option>
+            <option>10</option>
+            <option>12</option>
+            <option>14</option>
+          </select>
+        </span>
+         <span class="form-group" style="width: 130px;display: inline-block;">
+          <label for="draw-text-font-family">Font: </label>
+          <select class="form-control" id="draw-text-font-family">
+            <option value="Arial">Arial</option>
+            <option value="Verdana" selected>Verdana</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+            <option value="serif">serif</option>
+            <option value="sans-serif">sans-serif</option>
+          </select>
+        </span>
+        <span class="form-group" style="width: 90px;display: inline-block;">
+          <label for="draw-text-font-size">Font Size: </label>
+          <select class="form-control" id="draw-text-font-size">
+            <option value="16">16 Px</option>
+            <option value="18">18 Px</option>
+            <option value="20">20 Px</option>
+            <option value="22">22 Px</option>
+            <option value="24">24 Px</option>
+            <option value="26">26 Px</option>
+            <option value="28">28 Px</option>
+            <option value="30">30 Px</option>
+            <option value="32" selected>32 Px</option>
+            <option value="34">34 Px</option>
+            <option value="36">36 Px</option>
+            <option value="38">38 Px</option>
+            <option value="40">40 Px</option>
+          </select>
+        </span>
+
+        </div> <!-- end ng sidebar-->
+
+        <div class="canvas-area">
+        </p>
+
+        <div id="container">
+          <canvas id="imageView" width="1150" height="620">
+            <p>Unfortunately, your browser is currently unsupported by our web
+            application.  We are sorry for the inconvenience. Please use one of the
+            supported browsers listed below, or draw the image you want using an
+            offline tool.</p>
+            <p>Supported browsers: <a href="http://www.opera.com">Opera</a>, <a
+              href="http://www.mozilla.com">Firefox</a>, <a
+              href="http://www.apple.com/safari">Safari</a>, and <a
+              href="http://www.konqueror.org">Konqueror</a>.</p>
+          </canvas>
+        </div>
+        </div> <!-- end canvas-area -->
+          <!-- STICKY NOTES - Here -->
+  <div id="stickyRight" style="width:200px; min-width:200px; background:#FFFBEB; border:2px dashed #EAB308; border-radius:12px; padding:12px; height:500px; overflow-y:auto;">
+    <h3 style="margin:0 0 4px 0; color:#854D0E; font-size:15px;">📌 Sticky Notes</h3>
+    <p style="margin:0 0 10px 0; font-size:11px; color:#A16207;">Ideas & Reminders</p>
+    <button onclick="addArrowNote()" style="width:100%; padding:9px; background:#22C55E; color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer; margin-bottom:10px;">+ Add Note</button>
+    <div id="arrowNotesList"></div>
+  </div>
+        </div> <!-- end main-lyout -->
+    </div>
+    
+<!-- Script files -->
+        <script src='jquery.min.js'></script>
+        <script src="bootstrap/js/bootstrap.min.js"></script>
+        <script src="jscolor/jscolor.min.js"></script>
+        <script src="/socket.io/socket.io.js"></script>
+		 <script src="canvas.js"></script> 
+     <script>
+  let arrowColors = ['#FEF08A', '#FECACA', '#BBF7D0', '#BFDBFE'];
+  let arrowCount = 0;
+  function addArrowNote() {
+    arrowCount++;
+    let color = arrowColors[arrowCount % arrowColors.length];
+    let list = document.getElementById('arrowNotesList');
+    let note = document.createElement('div');
+    note.style.cssText = `background:${color}; padding:10px; border-radius:8px; margin-bottom:10px; box-shadow:0 2px 5px rgba(0,0,0,0.15);`;
+    note.innerHTML = `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-size:11px; font-weight:700; color:#666;">NOTE ${arrowCount}</span><span onclick="this.parentElement.parentElement.remove()" style="cursor:pointer; font-weight:800;">✕</span></div><textarea placeholder="Type here..." style="width:100%; height:65px; border:none; outline:none; background:transparent; resize:none; font-size:13px;"></textarea>`;
+    list.prepend(note);
+  }
+</script>
+
+		<!-- <script src="canvas-backup-latest-v1.js"></script> -->
+
+     <script type="text/javascript">
+      $(document).ready(function(){
+          var board_url = window.location.href;
+          $('.linkToBoard').attr("href",board_url);
+
+          document.querySelectorAll('.color-dot').forEach(btn => {
+    btn.addEventListener('click', () => {
+    const picker = document.getElementById('colour-picker');
+    picker.value = btn.dataset.color;
+    if (picker.jscolor) picker.jscolor.fromString(btn.dataset.color);
+    picker.dispatchEvent(new Event('change'));
+    document.querySelectorAll('.color-dot').forEach(b => b.style.outline = 'none');
+    btn.style.outline = '2px solid #000';
+    btn.style.outlineOffset = '2px';
+    });
+    });
+    });
+    </script>
+    <script>
+document.querySelectorAll('.tool-btn:not(.clear)').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // FIX PARA SA ERASER: Gawing puti at makapal pag Eraser ang pinindot
+    if (btn.value === 'eraser') {
+      const picker = document.getElementById('colour-picker');
+      if (picker) {
+        picker.value = '#FFFFFF';
+        picker.dispatchEvent(new Event('change'));
+      }
+    }
+  });
+});
+</script>
+ 
+
+
+
+
+
+<script>
+
+let undoStack = [];
+let mainCanvas = document.getElementById('imageView');
+let board = document.getElementById('container') || document;
+let lastState = null;
+
+if (mainCanvas) {
+  board.addEventListener('mousedown', () => {
+    try { lastState = mainCanvas.toDataURL(); } catch(e) {}
+  });
+  board.addEventListener('mouseup', () => {
+    setTimeout(() => {
+      if (lastState) {
+        undoStack.push(lastState);
+        if (undoStack.length > 20) undoStack.shift();
+        lastState = null;
+      }
+    }, 50);
+  });
+
+  document.getElementById('undo-button').addEventListener('click', () => {
+    if (undoStack.length === 0) { alert('Wala nang i-undo!'); return; }
+    let prev = undoStack.pop();
+    let ctx = mainCanvas.getContext('2d');
+    let img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+      ctx.drawImage(img, 0, 0);
+      // Burahin din yung nasa ibabaw na temp canvas
+      document.querySelectorAll('canvas').forEach(c => {
+        if (c.id !== 'imageView') {
+          let cctx = c.getContext('2d');
+          cctx.clearRect(0, 0, c.width, c.height);
+        }
+      });
+    };
+    img.src = prev;
+  });
+}
+</script>
+<script>
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    let label = document.querySelector('label[for="colour"]');
+    let picker = document.getElementById('colour-picker');
+    let dotsBox = document.querySelector('.color-dot')?.parentElement;
+    let board = document.getElementById('container');
+    if (!dotsBox || !board) return;
+
+    
+    let bar = document.createElement('div');
+    bar.id = 'plmun-color-bar';
+    bar.style.cssText = `
+      display: flex !important;
+      align-items: center !important;
+      gap: 12px !important;
+      background: white !important;
+      padding: 10px 16px !important;
+      border-radius: 12px !important;
+      margin-top: 10px !important;
+      width: fit-content !important;
+      flex-wrap: wrap !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+    `;
+   
+    if (label) bar.appendChild(label);
+    if (picker) bar.appendChild(picker);
+    bar.appendChild(dotsBox);
+
+    board.parentElement.insertBefore(bar, board.nextSibling);
+  }, 600);
+});
+</script>
+</body>
+</html>
